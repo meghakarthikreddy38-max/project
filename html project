@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teamup36 – Hackathon team matcher and pitch submission</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#EDF1F5;--surface:#FFFFFF;--ink:#14213D;--muted:#55627A;--line:#D3DBE6;--accent:#2A4BFF;--accent-ink:#FFFFFF;--hi:#FFD23F;--ok:#0E8F7C;--warn:#C23B22;
+--build:#14213D;--team:#FFD23F;--pitch:#0E8F7C;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1424;--surface:#16203A;--ink:#EAF0FB;--muted:#9AA8C4;--line:#2B3858;--accent:#7C95FF;--accent-ink:#0D1424;--ok:#3FD1B8;--warn:#FF8B73;--build:#EAF0FB}}
+:root[data-theme="dark"]{--bg:#0D1424;--surface:#16203A;--ink:#EAF0FB;--muted:#9AA8C4;--line:#2B3858;--accent:#7C95FF;--accent-ink:#0D1424;--ok:#3FD1B8;--warn:#FF8B73;--build:#EAF0FB}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:clamp(2rem,6vw,3.4rem);font-weight:800;letter-spacing:-.02em}
+.lead{max-width:62ch;color:var(--muted);margin:10px 0 24px}
+.clock{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.clock-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:12px}
+.clock-top strong{font:800 1.6rem "Bricolage Grotesque",sans-serif}
+.bar{display:grid;grid-template-columns:repeat(36,1fr);gap:2px;height:34px}
+.bar i{border-radius:2px;background:var(--line)}
+.bar i.team{background:var(--team)}.bar i.build{background:var(--build);opacity:.85}.bar i.pitch{background:var(--pitch)}
+.bar i.past{opacity:1}.bar i.future{opacity:.28}
+.bar i.now{outline:2px solid var(--accent);outline-offset:2px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+input[type=range]{width:100%;accent-color:var(--accent);margin-top:12px}
+nav{display:flex;gap:6px;margin:26px 0 18px;overflow-x:auto;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:600 1rem Figtree,sans-serif;padding:10px 14px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h2{font-size:1.6rem;margin-bottom:6px}
+.sub{color:var(--muted);margin:0 0 18px;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:1.2rem}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:.82rem;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.tag.hit{background:var(--hi);border-color:var(--hi);color:#14213D;font-weight:600}
+.role{font-size:.85rem;font-weight:600;color:var(--ok)}
+.score{font:800 1.5rem "Bricolage Grotesque",sans-serif;text-align:right;line-height:1}
+.score small{display:block;font:500 .72rem Figtree;color:var(--muted)}
+.meter{height:6px;background:var(--line);border-radius:9px;overflow:hidden}.meter b{display:block;height:100%;background:var(--ok)}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 16px;font:600 .95rem Figtree,sans-serif;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.sm{padding:6px 12px;font-size:.88rem;align-self:flex-start}
+form{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:14px;max-width:680px}
+label,.lab{font-weight:600;font-size:.92rem;display:grid;gap:5px}
+input[type=text],input[type=url],select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+textarea{min-height:84px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{display:inline-flex;font-weight:500;cursor:pointer}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:.88rem;background:var(--bg)}
+.chips input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chips input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.count{font-weight:400;color:var(--muted);font-size:.8rem}
+.err{color:var(--warn);font-size:.88rem;min-height:1.2em;margin:0}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:22px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-weight:600;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.pitch p{margin:0}.pitch .k{font-weight:600;font-size:.82rem;color:var(--muted)}
+a{color:var(--accent)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Teamup36</h1>
+  <p class="lead">Arrived at the hackathon without a full team? Share your skills, find a team that needs them, and submit your pitch before the 36 hours run out.</p>
+
+  <section class="clock" aria-label="36-hour hackathon clock">
+    <div class="clock-top"><strong id="hrLabel"></strong><span id="phaseLabel" class="sub" style="margin:0"></span></div>
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <input type="range" id="hr" min="0" max="36" value="3" aria-label="Current hour of the hackathon">
+    <div class="legend"><span style="--c:var(--team)">Hours 0–6: form teams</span><span style="--c:var(--build)">Hours 6–30: build</span><span style="--c:var(--pitch)">Hours 30–36: submit pitches</span></div>
+  </section>
+
+  <nav role="tablist" id="tabs">
+    <button role="tab" data-t="profile">Your profile</button>
+    <button role="tab" data-t="teams">Find a team</button>
+    <button role="tab" data-t="people">Find teammates</button>
+    <button role="tab" data-t="pitch">Submit a pitch</button>
+  </nav>
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const ROLES=["Developer","Designer","Data / ML","Product / Pitch"];
+const SKILLS=["React","Node.js","Python","Machine learning","Flutter / Swift","Firebase","Figma","UI / UX research","Data viz","Unity","DevOps","Pitching"];
+const TRACKS=["Health","Education","Sustainability","Fintech","Open track"];
+const KEY="teamup36_v1";
+const seed={
+ me:null,hour:3,tab:"profile",requests:[],
+ people:[
+  {id:"p1",name:"Aarav S.",role:"Developer",skills:["React","Node.js","Firebase"],track:"Education",bio:"Second-year CS. Ships fast, hates merge conflicts."},
+  {id:"p2",name:"Meera K.",role:"Designer",skills:["Figma","UI / UX research","Pitching"],track:"Health",bio:"Design student. Can turn a rough idea into a clickable prototype in 4 hours."},
+  {id:"p3",name:"Jasleen B.",role:"Data / ML",skills:["Python","Machine learning","Data viz"],track:"Sustainability",bio:"Likes messy datasets and clean charts."},
+  {id:"p4",name:"Rohan D.",role:"Developer",skills:["Flutter / Swift","Firebase","DevOps"],track:"Fintech",bio:"Mobile-first. Can deploy anything by hour 20."},
+  {id:"p5",name:"Simran T.",role:"Product / Pitch",skills:["Pitching","Data viz","UI / UX research"],track:"Open track",bio:"Writes the story judges remember."}
+ ],
+ teams:[
+  {id:"t1",name:"Campus Compass",track:"Education",idea:"An app that matches first-years with study groups and mentors on campus.",needRoles:["Designer","Data / ML"],needSkills:["Figma","Python"],members:["Aarav S."],max:4,owner:"p1"},
+  {id:"t2",name:"PulseCheck",track:"Health",idea:"A wearable-free way to track daily stress from short voice notes.",needRoles:["Developer","Data / ML"],needSkills:["Machine learning","Flutter / Swift"],members:["Meera K."],max:4,owner:"p2"},
+  {id:"t3",name:"GreenLedger",track:"Sustainability",idea:"Shows households the carbon cost of their monthly spending.",needRoles:["Designer","Developer"],needSkills:["React","Figma"],members:["Jasleen B."],max:3,owner:"p3"},
+  {id:"t4",name:"SplitSmart",track:"Fintech",idea:"Group expense splitting that learns who usually pays for what.",needRoles:["Designer","Product / Pitch"],needSkills:["UI / UX research","Pitching"],members:["Rohan D."],max:4,owner:"p4"}
+ ],
+ pitches:[]
+};
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
+if(!S||!S.people)S=JSON.parse(JSON.stringify(seed));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2400)}
+
+/* matching: role fills a gap (45) + skills the team needs (40) + same track (15) */
+function fit(p,t){
+  const role=t.needRoles.includes(p.role)?45:0;
+  const hits=p.skills.filter(s=>t.needSkills.includes(s));
+  const sk=t.needSkills.length?Math.round(40*hits.length/t.needSkills.length):0;
+  const tr=p.track===t.track?15:0;
+  return{score:role+sk+tr,hits,roleHit:!!role,trackHit:!!tr};
+}
+const myTeam=()=>S.teams.find(t=>t.owner==="me");
+
+function drawClock(){
+  const h=+S.hour,bar=$("#bar");bar.innerHTML="";
+  for(let i=0;i<36;i++){const e=document.createElement("i");
+    e.className=(i<6?"team":i<30?"build":"pitch")+(i<h?" past":" future")+(i===h-1?" now":"");bar.appendChild(e)}
+  const left=36-h;
+  $("#hrLabel").textContent=h===36?"Time's up":"Hour "+h+" of 36 · "+left+"h left";
+  $("#phaseLabel").textContent=h<6?"Team formation is open. Find your people now.":h<30?"Build time. Teams are mostly set; pitches can be drafted.":h<36?"Pitch window is open. Submit before hour 36.":"Submissions are closed.";
+  $("#hr").value=h;
+}
+$("#hr").addEventListener("input",e=>{S.hour=+e.target.value;save();drawClock();if(S.tab==="pitch")render()});
+
+function chips(name,list,sel){return'<div class="chips">'+list.map(x=>`<label><input type="checkbox" name="${name}" value="${esc(x)}" ${sel&&sel.includes(x)?"checked":""}><span>${esc(x)}</span></label>`).join("")+"</div>"}
+const opts=(list,sel)=>list.map(x=>`<option ${x===sel?"selected":""}>${esc(x)}</option>`).join("");
+const checked=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(i=>i.value);
+const tags=(arr,hits=[])=>'<div class="tags">'+arr.map(x=>`<span class="tag ${hits.includes(x)?"hit":""}">${esc(x)}</span>`).join("")+"</div>";
+
+function viewProfile(){
+  const m=S.me||{name:"",role:ROLES[0],skills:[],track:TRACKS[0],bio:""};
+  const t=myTeam();
+  return`<h2>Your profile</h2><p class="sub">Tell us what you can build. We use this to rank teams that need you.</p>
+  <form id="fProfile" novalidate>
+   <label>Name<input type="text" name="name" value="${esc(m.name)}" maxlength="40" autocomplete="name"></label>
+   <div class="two"><label>Your role<select name="role">${opts(ROLES,m.role)}</select></label>
+   <label>Track you care about<select name="track">${opts(TRACKS,m.track)}</select></label></div>
+   <div class="lab">Skills (pick all that apply)${chips("skills",SKILLS,m.skills)}</div>
+   <label>One line about you<textarea name="bio" maxlength="140">${esc(m.bio)}</textarea></label>
+   <p class="err" id="e1"></p>
+   <div><button class="btn" type="submit">Save profile</button></div>
+  </form>
+  <h2 style="margin-top:34px">${t?"Your team: "+esc(t.name):"Start your own team"}</h2>
+  <p class="sub">${t?"Others can now see what you still need. Invite people from the Find teammates tab.":"Already have an idea but not enough people? List the roles and skills you still need."}</p>
+  ${t?`<div class="card" style="max-width:680px"><div class="row"><span class="role">${esc(t.track)}</span><span class="tag">${t.members.length} of ${t.max} members</span></div><p style="margin:0">${esc(t.idea)}</p><div class="lab">Still needs</div>${tags(t.needRoles.concat(t.needSkills))}<div><button class="btn ghost sm" id="delTeam">Close my team</button></div></div>`:
+  `<form id="fTeam" novalidate>
+   <div class="two"><label>Team name<input type="text" name="tname" maxlength="30"></label>
+   <label>Track<select name="ttrack">${opts(TRACKS)}</select></label></div>
+   <label>The idea in one or two sentences<textarea name="idea" maxlength="200"></textarea></label>
+   <div class="lab">Roles you need${chips("needRoles",ROLES)}</div>
+   <div class="lab">Skills you need${chips("needSkills",SKILLS)}</div>
+   <label>Team size limit<select name="max">${opts(["2","3","4","5"],"4")}</select></label>
+   <p class="err" id="e2"></p>
+   <div><button class="btn" type="submit">Create team</button></div></form>`}`;
+}
+function viewTeams(){
+  if(!S.me)return`<h2>Find a team</h2><div class="empty">Save your profile first so we can rank teams by how well you fit.</div>`;
+  const list=S.teams.filter(t=>t.owner!=="me").map(t=>({t,f:fit(S.me,t)})).sort((a,b)=>b.f.score-a.f.score);
+  return`<h2>Teams that need you</h2><p class="sub">Ranked by fit: your role, your skills and your track. Highlighted tags are matches.</p>
+  <div class="grid">${list.map(({t,f})=>{const full=t.members.length>=t.max,req=S.requests.includes(t.id);
+   return`<article class="card"><div class="row"><div><h3>${esc(t.name)}</h3><span class="role">${esc(t.track)}</span></div><div class="score">${f.score}%<small>fit</small></div></div>
+   <div class="meter"><b style="width:${f.score}%"></b></div>
+   <p style="margin:0">${esc(t.idea)}</p>
+   <div class="lab">Needs</div>${tags(t.needRoles,f.roleHit?[S.me.role]:[])}${tags(t.needSkills,f.hits)}
+   <div class="tag" style="align-self:flex-start">${t.members.length} of ${t.max} · ${esc(t.members.join(", "))}</div>
+   <button class="btn sm" data-join="${t.id}" ${full||req?"disabled":""}>${full?"Team is full":req?"Request sent":"Ask to join"}</button></article>`}).join("")}</div>`;
+}
+function viewPeople(){
+  const t=myTeam(),list=S.people.map(p=>({p,f:t?fit(p,t):null}));
+  if(t)list.sort((a,b)=>b.f.score-a.f.score);
+  return`<h2>People looking for a team</h2><p class="sub">${t?"Ranked by how well they fill the gaps on "+esc(t.name)+".":"Create a team on your profile page to rank people by how well they fill your gaps."}</p>
+  <div class="grid">${list.map(({p,f})=>{const inv=(t&&t.invited||[]).includes(p.id);
+   return`<article class="card"><div class="row"><div><h3>${esc(p.name)}</h3><span class="role">${esc(p.role)} · ${esc(p.track)}</span></div>${f?`<div class="score">${f.score}%<small>fit</small></div>`:""}</div>
+   ${f?`<div class="meter"><b style="width:${f.score}%"></b></div>`:""}
+   <p style="margin:0">${esc(p.bio)}</p>${tags(p.skills,f?f.hits:[])}
+   ${t?`<button class="btn sm" data-inv="${p.id}" ${inv?"disabled":""}>${inv?"Invited":"Invite to "+esc(t.name)}</button>`:""}</article>`}).join("")}</div>`;
+}
+function viewPitch(){
+  const h=+S.hour,open=h>=1&&h<36;
+  const names=S.teams.map(t=>t.name);
+  return`<h2>Submit your pitch</h2><p class="sub">${open?"Keep it short. Judges read the one-liner first, then the problem.":"Submissions are closed at hour 36."}</p>
+  <form id="fPitch" novalidate>
+   <div class="two"><label>Team<select name="team">${opts(names,myTeam()&&myTeam().name)}</select></label>
+   <label>Track<select name="track">${opts(TRACKS)}</select></label></div>
+   <label>Project title<input type="text" name="title" maxlength="50"></label>
+   <label>One-line pitch <span class="count" id="c1">0 / 100</span><input type="text" name="line" maxlength="100"></label>
+   <label>Problem <span class="count" id="c2">0 / 300</span><textarea name="problem" maxlength="300"></textarea></label>
+   <label>Solution <span class="count" id="c3">0 / 400</span><textarea name="solution" maxlength="400"></textarea></label>
+   <label>Tech stack (comma separated)<input type="text" name="stack" placeholder="React, Firebase, Figma"></label>
+   <label>Demo or repo link<input type="url" name="link" placeholder="https://"></label>
+   <p class="err" id="e3"></p>
+   <div><button class="btn" type="submit" ${open?"":"disabled"}>Submit pitch</button></div>
+  </form>
+  <h2 style="margin-top:34px">Submitted pitches</h2>
+  ${S.pitches.length?`<div class="grid">${S.pitches.map((p,i)=>`<article class="card pitch"><div class="row"><h3>${esc(p.title)}</h3><span class="tag">${esc(p.track)}</span></div>
+   <p><strong>${esc(p.line)}</strong></p><p class="k">Team: ${esc(p.team)}</p>
+   <div><p class="k">Problem</p><p>${esc(p.problem)}</p></div><div><p class="k">Solution</p><p>${esc(p.solution)}</p></div>
+   ${tags(p.stack)}${p.link?`<p><a href="${esc(p.link)}" target="_blank" rel="noopener">Open demo</a></p>`:""}
+   <div><button class="btn ghost sm" data-del="${i}">Withdraw pitch</button></div></article>`).join("")}</div>`:`<div class="empty">No pitches yet. The first team to submit will appear here.</div>`}`;
+}
+const views={profile:viewProfile,teams:viewTeams,people:viewPeople,pitch:viewPitch};
+
+function render(){
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===S.tab));
+  $("#view").innerHTML=views[S.tab]();
+  bind();
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{S.tab=b.dataset.t;save();render()}));
+
+function bind(){
+  const v=$("#view");
+  const fp=$("#fProfile");
+  if(fp)fp.addEventListener("submit",e=>{e.preventDefault();const f=new FormData(fp),name=(f.get("name")||"").trim(),sk=checked("skills");
+    if(!name){$("#e1").textContent="Enter your name so teams know who you are.";return}
+    if(!sk.length){$("#e1").textContent="Pick at least one skill.";return}
+    S.me={name,role:f.get("role"),track:f.get("track"),skills:sk,bio:(f.get("bio")||"").trim()};save();toast("Profile saved");S.tab="teams";save();render()});
+  const ft=$("#fTeam");
+  if(ft)ft.addEventListener("submit",e=>{e.preventDefault();const f=new FormData(ft),n=(f.get("tname")||"").trim(),idea=(f.get("idea")||"").trim(),r=checked("needRoles"),s=checked("needSkills");
+    if(!S.me){$("#e2").textContent="Save your profile first.";return}
+    if(!n||!idea){$("#e2").textContent="Add a team name and a short idea.";return}
+    if(!r.length&&!s.length){$("#e2").textContent="Pick at least one role or skill you need.";return}
+    S.teams.unshift({id:"me"+Date.now(),name:n,track:f.get("ttrack"),idea,needRoles:r,needSkills:s,members:[S.me.name],max:+f.get("max"),owner:"me",invited:[]});
+    save();toast("Team created");render()});
+  const dt=$("#delTeam");if(dt)dt.addEventListener("click",()=>{S.teams=S.teams.filter(t=>t.owner!=="me");save();toast("Team closed");render()});
+  v.querySelectorAll("[data-join]").forEach(b=>b.addEventListener("click",()=>{S.requests.push(b.dataset.join);save();toast("Request sent to the team");render()}));
+  v.querySelectorAll("[data-inv]").forEach(b=>b.addEventListener("click",()=>{const t=myTeam();(t.invited=t.invited||[]).push(b.dataset.inv);save();toast("Invite sent");render()}));
+  v.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{S.pitches.splice(+b.dataset.del,1);save();toast("Pitch withdrawn");render()}));
+  const fq=$("#fPitch");
+  if(fq){
+    [["line","c1",100],["problem","c2",300],["solution","c3",400]].forEach(([n,c,m])=>{const el=fq.elements[n];const u=()=>$("#"+c).textContent=el.value.length+" / "+m;el.addEventListener("input",u)});
+    fq.addEventListener("submit",e=>{e.preventDefault();const f=new FormData(fq),g=k=>(f.get(k)||"").trim();
+      if(!g("title")||!g("line")||!g("problem")||!g("solution")){$("#e3").textContent="Fill in the title, one-line pitch, problem and solution.";return}
+      const link=g("link");if(link&&!/^https?:\/\//i.test(link)){$("#e3").textContent="The link must start with http:// or https://";return}
+      S.pitches.unshift({team:g("team"),track:g("track"),title:g("title"),line:g("line"),problem:g("problem"),solution:g("solution"),stack:g("stack").split(",").map(x=>x.trim()).filter(Boolean),link});
+      save();toast("Pitch submitted");render()});
+  }
+}
+drawClock();render();
+</script>
+</body>
+</html>
